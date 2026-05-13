@@ -1,0 +1,857 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plantilla historia - Julian Rodriguez Obregon</title>
+  <style>
+    :root {
+      --page-bg: #eaf0f7;
+      --blue: #1f74b9;
+      --deep-blue: #18224a;
+      --yellow: #FDDB20;
+      --green: #008D0D;
+      --red: #D70016;
+      --ink: #171b38;
+      --muted: #5d6678;
+      --panel: #f7f8fd;
+      --white: #ffffff;
+      --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: #202331;
+      font-family: var(--font);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(380px, 1fr);
+      gap: 28px;
+      align-items: start;
+      width: min(1200px, calc(100% - 32px));
+      margin: 24px auto;
+    }
+
+    .editor {
+      position: sticky;
+      top: 20px;
+      padding: 18px;
+      background: var(--white);
+      border: 1px solid #dce2ec;
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(28, 42, 68, 0.1);
+    }
+
+    .editor h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--deep-blue);
+    }
+
+    .editor p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #30354a;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd4e2;
+      border-radius: 6px;
+      padding: 10px 11px;
+      font: inherit;
+      font-size: 14px;
+      background: #fbfcff;
+      color: #202331;
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    input[type="color"] {
+      height: 40px;
+      padding: 4px;
+    }
+
+    input[type="file"] {
+      padding: 9px;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--deep-blue);
+      padding: 0;
+    }
+
+    .range-grid {
+      display: grid;
+      gap: 10px;
+      margin: 2px 0 14px;
+      padding: 12px;
+      background: #f3f6fb;
+      border: 1px solid #d7dfeb;
+      border-radius: 8px;
+    }
+
+    .range-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .range-field label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #30354a;
+      text-transform: uppercase;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--deep-blue);
+      color: var(--white);
+    }
+
+    .secondary {
+      background: #e7ecf5;
+      color: var(--deep-blue);
+    }
+
+    .preview-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .story-canvas {
+      position: relative;
+      width: 360px;
+      height: 640px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)),
+        var(--blue);
+      color: var(--ink);
+      box-shadow: 0 18px 45px rgba(20, 36, 61, 0.24);
+      flex: 0 0 auto;
+    }
+
+    .story::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 34%);
+      background-size: 36px 100%, 100% 100%;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .color-strip {
+      position: absolute;
+      z-index: 6;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .color-strip span:nth-child(1) {
+      background: var(--yellow);
+    }
+
+    .color-strip span:nth-child(2) {
+      background: var(--white);
+    }
+
+    .color-strip span:nth-child(3) {
+      background: var(--green);
+    }
+
+    .photo-area {
+      position: relative;
+      height: 252px;
+      margin: 24px 16px 0;
+      overflow: hidden;
+      border-radius: 0 0 8px 8px;
+      background:
+        linear-gradient(180deg, rgba(10, 17, 39, 0.04), rgba(10, 17, 39, 0.18)),
+        linear-gradient(135deg, #dfe7ef, #ffffff 48%, #b8c8d8);
+      background-size: cover, var(--photo-size, cover);
+      background-position: center, var(--photo-x, 50%) var(--photo-y, 50%);
+    }
+
+    .photo-area::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 32%;
+      background: linear-gradient(transparent, rgba(24, 34, 74, 0.28));
+    }
+
+    .identity {
+      margin: 0 0 8px;
+      color: var(--deep-blue);
+      text-align: center;
+    }
+
+    .identity strong {
+      display: block;
+      font-size: 22px;
+      line-height: 0.98;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .identity span {
+      display: block;
+      margin-top: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: #394057;
+    }
+
+    .info-panel {
+      position: relative;
+      z-index: 4;
+      width: 86%;
+      margin: -18px auto 0;
+      padding: 11px 18px 11px;
+      background: var(--panel);
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 14px 28px rgba(16, 26, 55, 0.16);
+    }
+
+    .tag {
+      display: inline-grid;
+      place-items: center;
+      min-height: 22px;
+      margin: 0 0 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--deep-blue);
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin: 0;
+      color: var(--deep-blue);
+      font-size: 20px;
+      line-height: 0.96;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .message-box {
+      margin: 9px 0 10px;
+      padding: 10px 12px;
+      background: #f7b12d;
+      color: var(--deep-blue);
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(24, 34, 74, 0.85);
+      margin: 7px 0;
+    }
+
+    .date-time {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      color: var(--deep-blue);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .place {
+      margin: 8px 0 0;
+      font-size: 10px;
+      line-height: 1.25;
+      color: #30364b;
+      font-weight: 600;
+    }
+
+    .mini-flag {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      width: 42px;
+      height: 7px;
+      margin: 8px auto 0;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+
+    .mini-flag span:nth-child(1) {
+      background: var(--yellow);
+    }
+
+    .mini-flag span:nth-child(2) {
+      background: var(--white);
+    }
+
+    .mini-flag span:nth-child(3) {
+      background: var(--green);
+    }
+
+    .signature-zone {
+      position: absolute;
+      z-index: 7;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .brand-lockup {
+      width: 230px;
+      height: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #010611;
+      text-align: center;
+      font-family: "Arial Black", "Montserrat", "Segoe UI", Arial, sans-serif;
+    }
+
+    .brand-name {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 32px;
+      line-height: 0.82;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .brand-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 142px;
+      margin-top: 5px;
+    }
+
+    .brand-line {
+      display: block;
+      flex: 1;
+      height: 2px;
+    }
+
+    .brand-line.yellow {
+      background: var(--yellow);
+    }
+
+    .brand-line.green {
+      background: var(--green);
+    }
+
+    .brand-footer span {
+      color: var(--red);
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 880px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .editor {
+        position: static;
+      }
+
+      .preview-wrap {
+        overflow-x: auto;
+        width: 100%;
+        justify-items: start;
+        padding-bottom: 8px;
+      }
+
+      .story-canvas {
+        width: 360px;
+        height: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="editor" aria-label="Editor de plantilla">
+      <h1>Historia editable</h1>
+      <p>Plantilla 9:16 para publicaciones de Instagram de Julian Rodriguez Obregon, Concejal de Oiba.</p>
+
+      <div class="field">
+        <label for="imageInput">Imagen principal</label>
+        <input id="imageInput" type="file" accept="image/*">
+      </div>
+
+      <div class="range-grid" aria-label="Controles de imagen principal">
+        <div class="range-field">
+          <label for="photoXInput">Mover izquierda / derecha <span id="photoXValue">50%</span></label>
+          <input id="photoXInput" type="range" min="0" max="100" value="50">
+        </div>
+        <div class="range-field">
+          <label for="photoYInput">Mover arriba / abajo <span id="photoYValue">50%</span></label>
+          <input id="photoYInput" type="range" min="0" max="100" value="50">
+        </div>
+        <div class="range-field">
+          <label for="photoZoomInput">Zoom <span id="photoZoomValue">100%</span></label>
+          <input id="photoZoomInput" type="range" min="55" max="180" value="100">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="nameInput">Nombre</label>
+          <input id="nameInput" value="JULIAN RODRIGUEZ OBREGON">
+        </div>
+        <div class="field">
+          <label for="officeInput">Cargo</label>
+          <input id="officeInput" value="CONCEJAL DE OIBA">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tagInput">Etiqueta</label>
+        <input id="tagInput" value="GESTION Y COMPROMISO">
+      </div>
+
+      <div class="field">
+        <label for="titleInput">Titulo</label>
+        <input id="titleInput" value="COMISION TERCERA">
+      </div>
+
+      <div class="field">
+        <label for="messageInput">Texto principal</label>
+        <textarea id="messageInput">Seguimos trabajando con responsabilidad por las iniciativas que fortalecen a Oiba y mejoran la calidad de vida de nuestra comunidad.</textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="dateInput">Fecha</label>
+          <input id="dateInput" value="27 DE ABRIL">
+        </div>
+        <div class="field">
+          <label for="timeInput">Hora</label>
+          <input id="timeInput" value="6:00 P.M.">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="placeInput">Lugar o contexto</label>
+        <input id="placeInput" value="Concejo Municipal de Oiba, Santander">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="colorInput">Fondo</label>
+          <input id="colorInput" type="color" value="#1f74b9">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="exportBtn" type="button">Exportar PNG</button>
+        <button class="secondary" id="resetBtn" type="button">Restaurar</button>
+      </div>
+    </section>
+
+    <section class="preview-wrap" aria-label="Vista previa">
+      <canvas class="story-canvas" id="storyCanvas" width="1080" height="1920" aria-label="Vista previa de la historia"></canvas>
+      <p class="hint">Formato historia 9:16. Exporta a PNG en alta resolucion.</p>
+    </section>
+  </main>
+
+  <script>
+    const defaults = {
+      nameInput: "JULIAN RODRIGUEZ OBREGON",
+      officeInput: "CONCEJAL DE OIBA",
+      tagInput: "GESTION Y COMPROMISO",
+      titleInput: "COMISION TERCERA",
+      messageInput: "Seguimos trabajando con responsabilidad por las iniciativas que fortalecen a Oiba y mejoran la calidad de vida de nuestra comunidad.",
+      dateInput: "27 DE ABRIL",
+      timeInput: "6:00 P.M.",
+      placeInput: "Concejo Municipal de Oiba, Santander",
+      colorInput: "#1f74b9",
+      photoXInput: "50",
+      photoYInput: "50",
+      photoZoomInput: "100"
+    };
+
+    const storyCanvas = document.getElementById("storyCanvas");
+    const storyCtx = storyCanvas.getContext("2d");
+    const fields = {
+      name: document.getElementById("nameInput"),
+      office: document.getElementById("officeInput"),
+      tag: document.getElementById("tagInput"),
+      title: document.getElementById("titleInput"),
+      message: document.getElementById("messageInput"),
+      date: document.getElementById("dateInput"),
+      time: document.getElementById("timeInput"),
+      place: document.getElementById("placeInput"),
+      color: document.getElementById("colorInput")
+    };
+    let uploadedPhoto = null;
+    const photoControls = {
+      x: document.getElementById("photoXInput"),
+      y: document.getElementById("photoYInput"),
+      zoom: document.getElementById("photoZoomInput"),
+      xValue: document.getElementById("photoXValue"),
+      yValue: document.getElementById("photoYValue"),
+      zoomValue: document.getElementById("photoZoomValue")
+    };
+
+    Object.values(fields).forEach((input) => {
+      input.addEventListener("input", renderPreview);
+    });
+
+    function updatePhotoFrame() {
+      const x = photoControls.x.value;
+      const y = photoControls.y.value;
+      const zoom = photoControls.zoom.value;
+
+      photoControls.xValue.textContent = `${x}%`;
+      photoControls.yValue.textContent = `${y}%`;
+      photoControls.zoomValue.textContent = `${zoom}%`;
+      renderPreview();
+    }
+
+    [photoControls.x, photoControls.y, photoControls.zoom].forEach((input) => {
+      input.addEventListener("input", updatePhotoFrame);
+    });
+
+    document.getElementById("imageInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhoto = new Image();
+        uploadedPhoto.onload = renderPreview;
+        uploadedPhoto.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      Object.entries(defaults).forEach(([id, value]) => {
+        const input = document.getElementById(id);
+        input.value = value;
+        input.dispatchEvent(new Event("input"));
+      });
+      document.getElementById("imageInput").value = "";
+      uploadedPhoto = null;
+      updatePhotoFrame();
+      renderPreview();
+    });
+
+    function roundedRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawRoundedFill(ctx, x, y, width, height, radius, fill) {
+      roundedRect(ctx, x, y, width, height, radius);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function drawCenteredText(ctx, text, x, y, maxWidth, lineHeight, options = {}) {
+      const words = String(text).split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+
+      words.forEach((word) => {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth || !line) {
+          line = test;
+        } else {
+          lines.push(line);
+          line = word;
+        }
+      });
+
+      if (line) lines.push(line);
+      const startY = options.middle ? y - ((lines.length - 1) * lineHeight) / 2 : y;
+      lines.forEach((item, index) => {
+        ctx.fillText(item, x, startY + index * lineHeight);
+      });
+      return lines.length * lineHeight;
+    }
+
+    function drawPhoto(ctx, img, x, y, width, height) {
+      const gradient = ctx.createLinearGradient(x, y, x + width, y + height);
+      gradient.addColorStop(0, "#dfe7ef");
+      gradient.addColorStop(0.48, "#ffffff");
+      gradient.addColorStop(1, "#b8c8d8");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x, y, width, height);
+
+      if (img && img.complete && img.naturalWidth) {
+        const zoom = Number(photoControls.zoom.value) / 100;
+        const imageWidth = width * zoom;
+        const imageHeight = imageWidth * (img.naturalHeight / img.naturalWidth);
+        const offsetX = x + (width - imageWidth) * (Number(photoControls.x.value) / 100);
+        const offsetY = y + (height - imageHeight) * (Number(photoControls.y.value) / 100);
+
+        ctx.save();
+        roundedRect(ctx, x, y, width, height, 0);
+        ctx.clip();
+        ctx.drawImage(img, offsetX, offsetY, imageWidth, imageHeight);
+        ctx.restore();
+      }
+
+      const shade = ctx.createLinearGradient(x, y, x, y + height);
+      shade.addColorStop(0, "rgba(10, 17, 39, 0.04)");
+      shade.addColorStop(1, "rgba(10, 17, 39, 0.18)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(x, y, width, height);
+    }
+
+    function drawStoryCanvas(ctx) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, 1080, 1920);
+      ctx.scale(3, 3);
+
+      ctx.fillStyle = fields.color.value || defaults.colorInput;
+      ctx.fillRect(0, 0, 360, 640);
+
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 360; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 640);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#FDDB20";
+      ctx.fillRect(0, 0, 120, 24);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(120, 0, 120, 24);
+      ctx.fillStyle = "#008D0D";
+      ctx.fillRect(240, 0, 120, 24);
+
+      drawPhoto(ctx, uploadedPhoto, 16, 24, 328, 252);
+
+      const panelX = 25;
+      const panelY = 258;
+      const panelW = 310;
+      const panelH = 312;
+      ctx.save();
+      ctx.shadowColor = "rgba(16, 26, 55, 0.16)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 9;
+      drawRoundedFill(ctx, panelX, panelY, panelW, panelH, 8, "#f7f8fd");
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#18224a";
+      ctx.font = "900 22px Arial, sans-serif";
+      drawCenteredText(ctx, fields.name.value, 180, 286, 270, 21, { middle: true });
+
+      ctx.fillStyle = "#394057";
+      ctx.font = "900 10.5px Arial, sans-serif";
+      ctx.fillText(fields.office.value, 180, 318);
+
+      drawRoundedFill(ctx, 109, 331, 142, 22, 999, "#FDDB20");
+      ctx.fillStyle = "#18224a";
+      ctx.font = "900 10px Arial, sans-serif";
+      ctx.fillText(fields.tag.value, 180, 342);
+
+      ctx.fillStyle = "#18224a";
+      ctx.font = "900 20px Arial, sans-serif";
+      ctx.fillText(fields.title.value, 180, 375);
+
+      drawRoundedFill(ctx, 47, 399, 266, 65, 8, "#f7b12d");
+      ctx.fillStyle = "#18224a";
+      ctx.font = "700 11px Arial, sans-serif";
+      drawCenteredText(ctx, fields.message.value, 180, 431, 235, 13, { middle: true });
+
+      ctx.strokeStyle = "rgba(24, 34, 74, 0.85)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(47, 476);
+      ctx.lineTo(313, 476);
+      ctx.stroke();
+
+      ctx.fillStyle = "#18224a";
+      ctx.font = "900 13px Arial, sans-serif";
+      ctx.fillText(fields.date.value, 142, 499);
+      ctx.fillText(fields.time.value, 222, 499);
+
+      ctx.beginPath();
+      ctx.moveTo(47, 516);
+      ctx.lineTo(313, 516);
+      ctx.stroke();
+
+      ctx.fillStyle = "#30364b";
+      ctx.font = "600 10px Arial, sans-serif";
+      ctx.fillText(fields.place.value, 180, 536);
+
+      ctx.fillStyle = "#FDDB20";
+      ctx.fillRect(159, 555, 14, 7);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(173, 555, 14, 7);
+      ctx.fillStyle = "#008D0D";
+      ctx.fillRect(187, 555, 14, 7);
+
+      ctx.fillStyle = "#010611";
+      ctx.font = "900 32px Arial, sans-serif";
+      ctx.fillText("Julián", 180, 584);
+      ctx.fillText("Rodríguez", 180, 610);
+
+      ctx.strokeStyle = "#FDDB20";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(109, 624);
+      ctx.lineTo(151, 624);
+      ctx.stroke();
+
+      ctx.fillStyle = "#D70016";
+      ctx.font = "900 13px Arial, sans-serif";
+      ctx.fillText("Obregón", 180, 625);
+
+      ctx.strokeStyle = "#008D0D";
+      ctx.beginPath();
+      ctx.moveTo(209, 624);
+      ctx.lineTo(251, 624);
+      ctx.stroke();
+    }
+
+    function renderPreview() {
+      drawStoryCanvas(storyCtx);
+    }
+
+    function downloadCanvas() {
+      renderPreview();
+      storyCanvas.toBlob((blob) => {
+        if (!blob) {
+          alert("No se pudo generar el PNG. Intenta de nuevo.");
+          return;
+        }
+
+        const fileName = "historia-julian-rodriguez-obregon.png";
+        const file = new File([blob], fileName, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "Historia Julian Rodriguez Obregon" }).catch(() => {});
+          return;
+        }
+
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.download = fileName;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      try {
+        if (uploadedPhoto && !uploadedPhoto.complete && uploadedPhoto.decode) {
+          await uploadedPhoto.decode();
+        }
+        downloadCanvas();
+      } catch (error) {
+        alert("No se pudo exportar el PNG. Prueba recargar la pagina y exportar de nuevo.");
+        console.error(error);
+      }
+    });
+
+    renderPreview();
+  </script>
+</body>
+</html>
+
+
